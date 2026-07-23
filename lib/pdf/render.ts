@@ -1,7 +1,7 @@
 import type { Browser } from 'puppeteer-core';
 
 // Matches the @sparticuz/chromium-min version in package.json — bump both together.
-const CHROMIUM_PACK_URL = 'https://github.com/Sparticuz/chromium/releases/download/v149.0.0/chromium-v149.0.0-pack.tar';
+const CHROMIUM_PACK_URL = 'https://github.com/Sparticuz/chromium/releases/download/v149.0.0/chromium-v149.0.0-pack.x64.tar';
 
 /**
  * On Vercel: puppeteer-core + @sparticuz/chromium-min, which fetches the browser binary from the
