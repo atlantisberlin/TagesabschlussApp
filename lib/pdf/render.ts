@@ -20,7 +20,6 @@ async function launchBrowser(): Promise<Browser> {
     const puppeteer = await import('puppeteer-core');
     return puppeteer.launch({
       args: chromium.args,
-      defaultViewport: chromium.defaultViewport,
       executablePath: await chromium.executablePath(CHROMIUM_PACK_URL),
       headless: true,
     });
