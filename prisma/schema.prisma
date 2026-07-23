@@ -1,0 +1,64 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Mitarbeiter {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model DailyClosing {
+  id          String       @id @default(cuid())
+  date        DateTime     @db.Date @unique
+  kon         String?
+  sent        Boolean      @default(false)
+  sentAt      DateTime?
+  belegNr     String?
+  asanaTaskId String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  kassen      KasseEntry[]
+
+  @@index([date])
+}
+
+model KasseEntry {
+  id             String       @id @default(cuid())
+  dailyClosingId String
+  dailyClosing   DailyClosing @relation(fields: [dailyClosingId], references: [id], onDelete: Cascade)
+  index          Int // 0,1,2 = Kasse 1/2/3
+
+  // Stueckelung: 15 piece-counts, denominations are a code constant (lib/denoms.ts), not stored per-row
+  counts Int[]
+
+  anfang Decimal @db.Decimal(10, 2) // carried from previous day's `neuer`, or 0 on the first day
+  mit    String? // "Gezaehlt von" - Mitarbeiter name
+
+  einBar  Decimal @db.Decimal(10, 2) @default(0)
+  einEC   Decimal @db.Decimal(10, 2) @default(0)
+  einVisa Decimal @db.Decimal(10, 2) @default(0)
+  einMC   Decimal @db.Decimal(10, 2) @default(0)
+  ausBar  Decimal @db.Decimal(10, 2) @default(0)
+  ausEC   Decimal @db.Decimal(10, 2) @default(0)
+  ausVisa Decimal @db.Decimal(10, 2) @default(0)
+  ausMC   Decimal @db.Decimal(10, 2) @default(0)
+
+  ecGiro  Decimal @db.Decimal(10, 2) @default(0)
+  ecMC    Decimal @db.Decimal(10, 2) @default(0)
+  ecVisa  Decimal @db.Decimal(10, 2) @default(0)
+  ecSonst Decimal @db.Decimal(10, 2) @default(0)
+
+  bank Decimal @db.Decimal(10, 2) @default(0)
+
+  updatedAt DateTime @updatedAt
+  updatedBy String? // Mitarbeiter name of last editor, for audit/debugging concurrent edits
+
+  @@unique([dailyClosingId, index])
+}

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="stylesheet" href="_ds/industry-3f7f7b50-a529-45d7-9cc9-790d715cb0ce/styles.css"><script src="_ds/industry-3f7f7b50-a529-45d7-9cc9-790d715cb0ce/_ds_bundle.js"></script><style>body{margin:0;background:var(--color-bg);color:var(--color-text)}a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-800)}</style></helmet>
+<div style="max-width:1080px;margin:0 auto;padding:36px 32px 64px">
+  <header style="display:flex;align-items:flex-start;gap:16px;border-bottom:1px solid var(--color-divider);padding-bottom:18px;margin-bottom:22px">
+    <div>
+      <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent-700)">Atlantis Berlin</div>
+      <h1 style="margin:2px 0 0;font-size:36px">Tagesabschluss</h1>
+    </div>
+    <div style="margin-left:auto;text-align:right;font-size:13px;color:var(--color-neutral-700)">{{ dateF }}</div>
+    <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}"><span class="tag tag-accent">Gesendet {{ sentTime }}</span></sc-if>
+    <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}"><span class="tag tag-outline">Entwurf</span></sc-if>
+    <button class="btn btn-ghost" onClick="{{ newDay }}">Neuen Tag starten</button>
+  </header>
+
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px">
+    <div class="seg">
+      <label class="seg-opt" style="display:inline-flex;align-items:center;gap:7px"><input type="radio" name="kasse" hidden checked="{{ isK0 }}" onChange="{{ selK0 }}">Kasse 1 <i style="width:7px;height:7px;border-radius:50%;background:{{ dot0 }}"></i></label>
+      <label class="seg-opt" style="display:inline-flex;align-items:center;gap:7px"><input type="radio" name="kasse" hidden checked="{{ isK1 }}" onChange="{{ selK1 }}">Kasse 2 <i style="width:7px;height:7px;border-radius:50%;background:{{ dot1 }}"></i></label>
+      <label class="seg-opt" style="display:inline-flex;align-items:center;gap:7px"><input type="radio" name="kasse" hidden checked="{{ isK2 }}" onChange="{{ selK2 }}">Kasse 3 <i style="width:7px;height:7px;border-radius:50%;background:{{ dot2 }}"></i></label>
+    </div>
+    <sc-if value="{{ carried }}" hint-placeholder-val="{{ false }}"><span class="tag tag-neutral">Anfangsbestände vom Vortag übernommen</span></sc-if>
+    <sc-if value="{{ zeigeHinweis }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:var(--color-neutral-700)">Alle Summen werden automatisch berechnet — Eingaben bleiben gespeichert.</span></sc-if>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+    <div class="card blueprint"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="card-kicker">Stückelung — Bargeld zählen</div>
+      <div style="display:flex;align-items:center;gap:12px;background:var(--color-accent-100);border:1px solid var(--color-accent-300);padding:10px 12px;margin-bottom:10px">
+        <span style="font-family:var(--font-heading);font-weight:var(--font-heading-weight);font-size:15px;margin-right:auto">Anfangsbestand (Bar)</span>
+        <sc-if value="{{ carried }}" hint-placeholder-val="{{ false }}"><span class="tag tag-accent">vom Vortag</span></sc-if>
+        <input class="input" style="text-align:right;max-width:140px;background:var(--color-bg)" value="{{ anfangVal }}" onChange="{{ onAnfang }}">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 90px 120px;gap:0 12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-neutral-600);padding:6px 0;border-bottom:1px solid var(--color-divider)"><span>Nennwert</span><span style="text-align:right">Stück</span><span style="text-align:right">Betrag</span></div>
+      <sc-for list="{{ countRows }}" as="r" hint-placeholder-count="15">
+        <div style="display:grid;grid-template-columns:1fr 90px 120px;gap:0 12px;align-items:center;padding:4px 0;border-bottom:1px solid var(--color-divider)">
+          <span style="font-size:14px">{{ r.nenn }}</span>
+          <input class="input" style="text-align:right;min-height:30px" value="{{ r.count }}" onChange="{{ r.on }}">
+          <span style="text-align:right;font-size:14px;font-variant-numeric:tabular-nums">{{ r.betrag }}</span>
+        </div>
+      </sc-for>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:10px">
+        <strong>Summe Bargeld gezählt</strong><strong style="font-size:18px;font-variant-numeric:tabular-nums">{{ sumBarF }}</strong>
+      </div>
+      <div class="field" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--color-divider)">
+        <label>Gezählt von — {{ kasseName }}</label>
+        <select class="input" value="{{ mitVal }}" onChange="{{ onMit }}">
+          <option value="">— auswählen —</option>
+          <sc-for list="{{ mitarbeiterOpts }}" as="m" hint-placeholder-count="3"><option value="{{ m }}">{{ m }}</option></sc-for>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card blueprint"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="card-kicker">Einnahmen &amp; Ausgaben (laut Kassensystem)</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700);padding:6px 0 4px;border-bottom:1px solid var(--color-divider)"><span style="font-size:14px;line-height:1">+</span><span>Einnahmen</span><span style="margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px">{{ einSummeF }}</span></div>
+        <sc-for list="{{ einRows }}" as="r" hint-placeholder-count="4">
+          <div style="display:grid;grid-template-columns:1fr 140px;gap:0 12px;align-items:center;padding:4px 0 4px 14px;border-bottom:1px solid var(--color-divider)">
+            <span style="font-size:14px">{{ r.label }}</span>
+            <input class="input" style="text-align:right;min-height:30px" value="{{ r.val }}" onChange="{{ r.on }}">
+          </div>
+        </sc-for>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-neutral-700);padding:12px 0 4px;border-bottom:1px solid var(--color-divider)"><span style="font-size:14px;line-height:1">−</span><span>Ausgaben</span><span style="margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px">{{ ausSummeF }}</span></div>
+        <sc-for list="{{ ausRows }}" as="r" hint-placeholder-count="4">
+          <div style="display:grid;grid-template-columns:1fr 140px;gap:0 12px;align-items:center;padding:4px 0 4px 14px;border-bottom:1px solid var(--color-divider);background:color-mix(in srgb, var(--color-text) 3%, transparent)">
+            <span style="font-size:14px;color:var(--color-neutral-800)">{{ r.label }}</span>
+            <input class="input" style="text-align:right;min-height:30px" value="{{ r.val }}" onChange="{{ r.on }}">
+          </div>
+        </sc-for>
+      </div>
+
+      <div class="card blueprint"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="card-kicker">EC-Terminal-Abschluss (laut Bon)</div>
+        <sc-for list="{{ ecRows }}" as="r" hint-placeholder-count="4">
+          <div style="display:grid;grid-template-columns:1fr 140px;gap:0 12px;align-items:center;padding:4px 0;border-bottom:1px solid var(--color-divider)">
+            <span style="font-size:14px">{{ r.label }}</span>
+            <input class="input" style="text-align:right;min-height:30px" value="{{ r.val }}" onChange="{{ r.on }}">
+          </div>
+        </sc-for>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:8px">
+          <strong>EC-Gerät gesamt</strong><strong style="font-variant-numeric:tabular-nums">{{ ecGesamtF }}</strong>
+        </div>
+        <div><sc-if value="{{ ecOk }}" hint-placeholder-val="{{ true }}"><span class="tag tag-accent">Stimmt mit Karten-Einnahmen überein</span></sc-if>
+        <sc-if value="{{ ecNotOk }}" hint-placeholder-val="{{ false }}"><span class="tag tag-outline" style="border-color:var(--color-accent-2-700);color:var(--color-accent-2-800)">Abweichung zu Karten-Einnahmen: {{ ecDiffF }}</span></sc-if></div>
+      </div>
+
+      <div class="card blueprint"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="card-kicker">Ergebnis</div>
+        <sc-for list="{{ ergRows }}" as="r" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:1fr 140px;gap:0 12px;padding:4px 0;border-bottom:1px solid var(--color-divider);font-size:14px">
+            <span>{{ r.label }}</span><span style="text-align:right;font-variant-numeric:tabular-nums">{{ r.val }}</span>
+          </div>
+        </sc-for>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px">
+          <span style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-neutral-600)">Differenz (IST − SOLL)</span>
+          <span style="display:inline-flex;align-items:center;gap:10px"><strong style="font-size:30px;font-variant-numeric:tabular-nums">{{ diffF }}</strong>
+          <sc-if value="{{ diffOk }}" hint-placeholder-val="{{ true }}"><span class="tag tag-neutral">ausgeglichen</span></sc-if>
+          <sc-if value="{{ diffNotOk }}" hint-placeholder-val="{{ false }}"><span class="tag tag-accent-2">Kontrolle nötig</span></sc-if></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card blueprint" style="margin-top:20px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    <div class="card-kicker">Abschluss &amp; Freigabe — {{ kasseName }}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;align-items:end">
+      <div class="field"><label>Bankeinzahlung</label><input class="input" style="text-align:right" value="{{ bankVal }}" onChange="{{ onBank }}"></div>
+      <div class="field"><label>Neuer Kassenbestand</label><div style="min-height:36px;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;border:1px solid var(--color-divider);font-variant-numeric:tabular-nums"><strong>{{ neuerF }}</strong></div></div>
+      <div class="field"><label>Kontrolle / Leitung (für alle Kassen)</label><select class="input" value="{{ konVal }}" onChange="{{ onKon }}">
+        <option value="">— auswählen —</option>
+        <sc-for list="{{ mitarbeiterOpts }}" as="m" hint-placeholder-count="3"><option value="{{ m }}">{{ m }}</option></sc-for>
+      </select></div>
+      <button class="btn btn-secondary" onClick="{{ openTeam }}">Team verwalten</button>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:16px">
+      <span style="font-size:12px;color:var(--color-neutral-600);margin-right:auto">Wird als PDF an {{ empfaenger }} übermittelt</span>
+      <button class="btn btn-secondary">Als PDF speichern</button>
+      <button class="btn btn-primary" onClick="{{ openDialog }}">An Buchhaltung senden</button>
+    </div>
+  </div>
+
+  <sc-if value="{{ dialogOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="dialog-backdrop" style="position:fixed;inset:0;background:color-mix(in srgb, var(--color-text) 40%, transparent);display:flex;align-items:center;justify-content:center;z-index:50">
+      <div class="dialog blueprint" style="width:min(520px,90vw);background:var(--color-bg)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="dialog-title">An Buchhaltung senden?</div>
+        <div class="dialog-body">
+          <sc-for list="{{ statusRows }}" as="r" hint-placeholder-count="3">
+            <div style="display:grid;grid-template-columns:70px 1fr auto auto;gap:0 12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--color-divider);font-size:14px">
+              <span>{{ r.name }}</span><span style="color:var(--color-neutral-700)">{{ r.zaehler }}</span><span style="font-variant-numeric:tabular-nums">{{ r.diff }}</span><span class="tag {{ r.tagCls }}">{{ r.status }}</span>
+            </div>
+          </sc-for>
+          <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:14px">
+            <span>Kontrolle / Leitung</span><strong>{{ konAnzeige }}</strong>
+          </div>
+          <sc-if value="{{ sendBlocked }}" hint-placeholder-val="{{ false }}">
+            <p style="font-size:13px;color:var(--color-accent-2-800);margin:8px 0 0">{{ blockGrund }}</p>
+          </sc-if>
+          <p style="font-size:13px;color:var(--color-neutral-700);margin:12px 0 0">Der Abschluss aller drei Kassen wird als PDF an <strong>{{ empfaenger }}</strong> gesendet. Die neuen Kassenbestände werden für morgen als Anfangsbestand gemerkt.</p>
+        </div>
+        <div class="dialog-actions" style="display:flex;gap:10px;justify-content:flex-end">
+          <button class="btn btn-secondary" onClick="{{ closeDialog }}">Abbrechen</button>
+          <button class="btn btn-primary" onClick="{{ confirmSend }}" disabled="{{ sendBlocked }}">Jetzt senden</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ teamOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="dialog-backdrop" style="position:fixed;inset:0;background:color-mix(in srgb, var(--color-text) 40%, transparent);display:flex;align-items:center;justify-content:center;z-index:50">
+      <div class="dialog blueprint" style="width:min(420px,90vw);background:var(--color-bg)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="dialog-title">Team verwalten</div>
+        <div class="dialog-body">
+          <p style="font-size:13px;color:var(--color-neutral-700);margin:0 0 8px">Diese Namen stehen in allen Auswahlfeldern und bleiben auf diesem Gerät gespeichert.</p>
+          <sc-for list="{{ teamRows }}" as="t" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--color-divider);font-size:14px">
+              <span style="margin-right:auto">{{ t.name }}</span>
+              <button class="btn btn-ghost" style="font-size:12px;padding:2px 8px" onClick="{{ t.del }}">Entfernen</button>
+            </div>
+          </sc-for>
+          <div style="display:flex;gap:10px;margin-top:12px">
+            <input class="input" placeholder="Neuer Name, z. B. Anna Schmidt" value="{{ newName }}" onChange="{{ onNewName }}">
+            <button class="btn btn-primary" onClick="{{ addMit }}">Hinzufügen</button>
+          </div>
+        </div>
+        <div class="dialog-actions" style="display:flex;justify-content:flex-end">
+          <button class="btn btn-secondary" onClick="{{ closeTeam }}">Fertig</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;empfaenger&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;buchhaltung@atlantis-berlin.de&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Versand&quot;},&quot;zeigeHinweis&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Darstellung&quot;}}">
+const DENOMS = [500,200,100,50,20,10,5,2,1,0.5,0.2,0.1,0.05,0.02,0.01];
+const EIN = [['einBar','Einnahme Bar'],['einEC','Einnahme EC'],['einVisa','Einnahme Visa'],['einMC','Einnahme Mastercard']];
+const AUS = [['ausBar','Ausgabe Bar'],['ausEC','Ausgabe EC'],['ausVisa','Ausgabe Visa'],['ausMC','Ausgabe Mastercard']];
+const ZAHL = EIN.concat(AUS, [['anfang','Anfangsbestand (Bar)']]);
+const EC = [['ecGiro','EC-Karte (Girocard)'],['ecMC','Mastercard'],['ecVisa','Visa'],['ecSonst','Sonstige Karten']];
+const LS_DAY='ta_day', LS_TEAM='ta_mitarbeiter', LS_CARRY='ta_carry';
+function fmt(n){ return n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' \u20ac'; }
+function fmtPlain(n){ return n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function parseDE(s){ if(typeof s==='number') return s; const v=parseFloat(String(s||'').replace(/[€\s.]/g,'').replace(',','.')); return isNaN(v)?0:v; }
+function blankKasse(anfang){ const k={counts:Array(15).fill('0'),bank:'0,00',mit:''}; for(const [key] of ZAHL) k[key]='0,00'; for(const [key] of EC) k[key]='0,00'; k.anfang=anfang; return k; }
+function todayStr(){ return new Date().toLocaleDateString('de-DE'); }
+function readLS(key){ try{ return JSON.parse(localStorage.getItem(key)); }catch(e){ return null; } }
+class Component extends DCLogic {
+  state = this._init();
+  _init(){
+    const date = todayStr();
+    let mitarbeiter = readLS(LS_TEAM);
+    if(!Array.isArray(mitarbeiter) || !mitarbeiter.length) mitarbeiter = ['Erik Fritsche'];
+    const base = { mitarbeiter, kasse:0, dialogOpen:false, teamOpen:false, newName:'', sent:false, sentTime:'', kon:'', carried:false, date };
+    const day = readLS(LS_DAY);
+    if(day && day.date===date && Array.isArray(day.kassen) && day.kassen.length===3){
+      return Object.assign(base, { kassen:day.kassen, kon:day.kon||'', sent:!!day.sent, sentTime:day.sentTime||'', carried:!!day.carried });
+    }
+    const carry = readLS(LS_CARRY);
+    if(carry && Array.isArray(carry.neuer) && carry.neuer.length===3){
+      return Object.assign(base, { kassen: carry.neuer.map(n=>blankKasse(fmtPlain(n))), carried:true });
+    }
+    const k1 = blankKasse('250,00');
+    Object.assign(k1,{counts:['0','0','0','18','21','9','7','5','3','2','3','1','0','0','0'],einBar:'1.245,50',einEC:'2.310,00',einVisa:'480,00',einMC:'190,00',ausBar:'35,80',ecGiro:'2.310,00',ecMC:'190,00',ecVisa:'480,00',bank:'1.200,00'});
+    return Object.assign(base, { kassen:[k1, blankKasse('1.276,20'), blankKasse('173,75')] });
+  }
+  componentDidUpdate(){
+    const s = this.state;
+    try{
+      localStorage.setItem(LS_DAY, JSON.stringify({date:s.date, kassen:s.kassen, kon:s.kon, sent:s.sent, sentTime:s.sentTime, carried:s.carried}));
+      localStorage.setItem(LS_TEAM, JSON.stringify(s.mitarbeiter));
+    }catch(e){}
+  }
+  calc(k){
+    const sumBar = k.counts.reduce((a,c,i)=>a+(parseInt(c,10)||0)*DENOMS[i],0);
+    const ecGesamt = EC.reduce((a,[key])=>a+parseDE(k[key]),0);
+    const ein = ['einBar','einEC','einVisa','einMC'].reduce((a,key)=>a+parseDE(k[key]),0);
+    const aus = ['ausBar','ausEC','ausVisa','ausMC'].reduce((a,key)=>a+parseDE(k[key]),0);
+    const kartenSoll = parseDE(k.einEC)+parseDE(k.einVisa)+parseDE(k.einMC)-parseDE(k.ausEC)-parseDE(k.ausVisa)-parseDE(k.ausMC);
+    const ist = (sumBar - parseDE(k.anfang)) + ecGesamt;
+    const soll = ein - aus;
+    return { sumBar, ecGesamt, ist, soll, diff: ist-soll, ecDiff: ecGesamt-kartenSoll, summeKasse: sumBar+ecGesamt, neuer: sumBar-parseDE(k.bank) };
+  }
+  setK(patch){ this.setState(s=>{ const kassen=s.kassen.slice(); kassen[s.kasse]=Object.assign({},kassen[s.kasse],patch); return {kassen}; }); }
+  renderVals(){
+    const s=this.state, k=s.kassen[s.kasse], c=this.calc(k);
+    const empfaenger = this.props.empfaenger ?? 'buchhaltung@atlantis-berlin.de';
+    const countRows = DENOMS.map((d,i)=>({ nenn:fmt(d), count:k.counts[i], betrag:fmt((parseInt(k.counts[i],10)||0)*d),
+      on:(e)=>{ const counts=k.counts.slice(); counts[i]=e.target.value; this.setK({counts}); } }));
+    const mkRows = defs => defs.map(([key,label])=>({ label, val:k[key], on:(e)=>this.setK({[key]:e.target.value}) }));
+    const diffs = s.kassen.map(kk=>this.calc(kk).diff);
+    const dotFor = d => Math.abs(d)<0.005 ? 'var(--color-neutral-400)' : 'var(--color-accent-2-600)';
+    const statusRows = s.kassen.map((kk,i)=>{ const d=diffs[i], ok=Math.abs(d)<0.005;
+      return { name:'Kasse '+(i+1), zaehler: kk.mit || '— kein Zähler —', diff:fmt(d), status: ok?'ausgeglichen':'Differenz', tagCls: ok?'tag-neutral':'tag-accent-2' }; });
+    const fehlend = s.kassen.map((kk,i)=>kk.mit?null:i+1).filter(Boolean);
+    let blockGrund = '';
+    if(fehlend.length) blockGrund = 'Bitte "Gezählt von" bei Kasse ' + fehlend.join(', ') + ' auswählen.';
+    else if(!s.kon) blockGrund = 'Bitte Kontrolle / Leitung auswählen.';
+    const sendBlocked = !!blockGrund;
+    const newDay = ()=>{ const neuer = s.kassen.map(kk=>this.calc(kk).neuer);
+      try{ localStorage.setItem(LS_CARRY, JSON.stringify({date:s.date, neuer})); }catch(e){}
+      this.setState({ kassen: neuer.map(n=>blankKasse(fmtPlain(n))), kasse:0, kon:'', sent:false, sentTime:'', carried:true, date:todayStr(), dialogOpen:false }); };
+    return {
+      zeigeHinweis: this.props.zeigeHinweis ?? true, empfaenger,
+      dateF: new Date().toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}),
+      carried: s.carried, newDay,
+      isK0:s.kasse===0, isK1:s.kasse===1, isK2:s.kasse===2,
+      selK0:()=>this.setState({kasse:0}), selK1:()=>this.setState({kasse:1}), selK2:()=>this.setState({kasse:2}),
+      dot0:dotFor(diffs[0]), dot1:dotFor(diffs[1]), dot2:dotFor(diffs[2]),
+      kasseName:'Kasse '+(s.kasse+1),
+      countRows, einRows:mkRows(EIN), ausRows:mkRows(AUS), ecRows:mkRows(EC),
+      einSummeF: fmt(EIN.reduce((a,[key])=>a+parseDE(k[key]),0)),
+      ausSummeF: fmt(AUS.reduce((a,[key])=>a+parseDE(k[key]),0)),
+      anfangVal: k.anfang, onAnfang:(e)=>this.setK({anfang:e.target.value}),
+      sumBarF:fmt(c.sumBar), ecGesamtF:fmt(c.ecGesamt),
+      ecOk:Math.abs(c.ecDiff)<0.005, ecNotOk:Math.abs(c.ecDiff)>=0.005, ecDiffF:fmt(c.ecDiff),
+      ergRows:[ {label:'Bargeld gezählt',val:fmt(c.sumBar)},{label:'EC-Gerät gesamt',val:fmt(c.ecGesamt)},{label:'Summe Kasse',val:fmt(c.summeKasse)},{label:'Tageseinnahme IST',val:fmt(c.ist)},{label:'Tageseinnahme SOLL',val:fmt(c.soll)} ],
+      diffF:fmt(c.diff), diffOk:Math.abs(c.diff)<0.005, diffNotOk:Math.abs(c.diff)>=0.005,
+      bankVal:k.bank, onBank:(e)=>this.setK({bank:e.target.value}),
+      neuerF:fmt(c.neuer),
+      mitarbeiterOpts: s.mitarbeiter,
+      mitVal:k.mit, onMit:(e)=>this.setK({mit:e.target.value}),
+      konVal:s.kon, onKon:(e)=>this.setState({kon:e.target.value}),
+      konAnzeige: s.kon || '— fehlt —',
+      dialogOpen:s.dialogOpen, openDialog:()=>this.setState({dialogOpen:true}), closeDialog:()=>this.setState({dialogOpen:false}),
+      sendBlocked, blockGrund,
+      confirmSend:()=>{ if(sendBlocked) return;
+        const neuer = s.kassen.map(kk=>this.calc(kk).neuer);
+        try{ localStorage.setItem(LS_CARRY, JSON.stringify({date:s.date, neuer})); }catch(e){}
+        this.setState({dialogOpen:false, sent:true, sentTime:new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr'}); },
+      statusRows, sent:s.sent, notSent:!s.sent,
+      teamOpen:s.teamOpen, openTeam:()=>this.setState({teamOpen:true}), closeTeam:()=>this.setState({teamOpen:false, newName:''}),
+      teamRows: s.mitarbeiter.map((name,i)=>({ name, del:()=>this.setState(st=>({mitarbeiter: st.mitarbeiter.filter((_,j)=>j!==i)})) })),
+      newName:s.newName, onNewName:(e)=>this.setState({newName:e.target.value}),
+      addMit:()=>{ const name=s.newName.trim(); if(!name || s.mitarbeiter.includes(name)) return;
+        this.setState(st=>({mitarbeiter: st.mitarbeiter.concat([name]), newName:''})); },
+    };
+  }
+}
+</script>
+</body>
+</html>
