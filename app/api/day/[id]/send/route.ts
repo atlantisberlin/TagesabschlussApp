@@ -11,6 +11,10 @@ import { sendTagesabschlussEmail } from '@/lib/email/send';
 import TagesabschlussEmail from '@/emails/tagesabschluss';
 import { createAsanaTask } from '@/lib/asana';
 
+// Launching headless Chromium + waiting for the PDF page to render can take a few seconds —
+// give this route more time than Vercel's default (safe even on plans that cap it lower).
+export const maxDuration = 60;
+
 function dateLabelFor(date: Date) {
   return new Intl.DateTimeFormat('de-DE', {
     weekday: 'long',
