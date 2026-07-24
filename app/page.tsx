@@ -84,6 +84,7 @@ export default function TagesabschlussPage() {
   const [teamOpen, setTeamOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [testEmailSending, setTestEmailSending] = useState(false);
   const [loading, setLoading] = useState(true);
   const focusedField = useRef<string | null>(null);
   const schedule = useDebouncedSave(500);
@@ -196,6 +197,24 @@ export default function TagesabschlussPage() {
 
   const validation = validateSend({ mit: kassen.map((k) => k.mit || null), kon });
 
+  // TEMPORARY — remove this together with app/api/test-email/route.ts once email delivery is confirmed working.
+  async function sendTestEmail() {
+    setTestEmailSending(true);
+    try {
+      const res = await fetch('/api/test-email', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        window.alert(data.error || 'Test-E-Mail fehlgeschlagen.');
+      } else if (data.dryRun) {
+        window.alert(`Dry-Run: SMTP ist nicht konfiguriert, es wurde keine echte E-Mail verschickt (Empfänger wäre ${data.recipient} gewesen).`);
+      } else {
+        window.alert(`Test-E-Mail an ${data.recipient} gesendet.`);
+      }
+    } finally {
+      setTestEmailSending(false);
+    }
+  }
+
   async function confirmSend() {
     if (!day || validation.blocked) return;
     setSending(true);
@@ -306,6 +325,10 @@ export default function TagesabschlussPage() {
           <div className="flex gap-[var(--space-2)]">
             <Button variant="secondary" onClick={() => window.open(`/pdf/${day.id}`, '_blank')}>
               Als PDF speichern
+            </Button>
+            {/* TEMPORARY — remove together with app/api/test-email/route.ts once email delivery is confirmed working. */}
+            <Button variant="ghost" onClick={sendTestEmail} disabled={testEmailSending}>
+              {testEmailSending ? 'Sendet …' : 'Test-E-Mail senden'}
             </Button>
             <Button variant="primary" onClick={() => setDialogOpen(true)}>
               An Buchhaltung senden

@@ -6,6 +6,8 @@ export interface SendEmailInput {
   html: string;
   pdfBuffer: Buffer | null;
   pdfFilename: string;
+  /** Overrides the EMAIL_MODE-resolved recipient — used by the test-email button. */
+  to?: string;
 }
 
 export interface SendEmailResult {
@@ -23,7 +25,7 @@ function smtpConfigured(): boolean {
  * real credentials exist (see .env.example).
  */
 export async function sendTagesabschlussEmail(input: SendEmailInput): Promise<SendEmailResult> {
-  const recipient = resolveRecipient();
+  const recipient = input.to || resolveRecipient();
 
   if (!smtpConfigured()) {
     console.log('[email:dry-run] would send', {
