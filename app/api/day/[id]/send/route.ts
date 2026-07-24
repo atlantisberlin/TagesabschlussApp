@@ -27,6 +27,17 @@ function dateLabelFor(date: Date) {
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+
+  const formData = await req.formData().catch(() => null);
+  const uploads = formData ? formData.getAll('attachments').filter((v): v is File => v instanceof File) : [];
+  const extraAttachments = await Promise.all(
+    uploads.map(async (file) => ({
+      filename: file.name,
+      content: Buffer.from(await file.arrayBuffer()),
+      contentType: file.type || 'application/octet-stream',
+    }))
+  );
+
   const day = await prisma.dailyClosing.findUnique({ where: { id }, include: { kassen: true } });
   if (!day) return NextResponse.json({ error: 'Tag nicht gefunden.' }, { status: 404 });
 
@@ -80,7 +91,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       prodRecipient: process.env.EMAIL_RECIPIENT_PROD || '',
     })
   );
-  await sendTagesabschlussEmail({ subject: `Tagesabschluss — ${dateLabel}`, html, pdfBuffer, pdfFilename });
+  await sendTagesabschlussEmail({ subject: `Tagesabschluss — ${dateLabel}`, html, pdfBuffer, pdfFilename, extraAttachments });
 
   // 4. Mark sent.
   const updated = await prisma.dailyClosing.update({

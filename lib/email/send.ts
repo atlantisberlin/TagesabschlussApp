@@ -1,11 +1,19 @@
 import nodemailer from 'nodemailer';
 import { resolveRecipient } from './recipient';
 
+export interface EmailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType: string;
+}
+
 export interface SendEmailInput {
   subject: string;
   html: string;
   pdfBuffer: Buffer | null;
   pdfFilename: string;
+  /** User-uploaded receipts/photos attached alongside the PDF. */
+  extraAttachments?: EmailAttachment[];
   /** Overrides the EMAIL_MODE-resolved recipient — used by the test-email button. */
   to?: string;
 }
@@ -27,11 +35,16 @@ function smtpConfigured(): boolean {
 export async function sendTagesabschlussEmail(input: SendEmailInput): Promise<SendEmailResult> {
   const recipient = input.to || resolveRecipient();
 
+  const attachments = [
+    ...(input.pdfBuffer ? [{ filename: input.pdfFilename, content: input.pdfBuffer, contentType: 'application/pdf' }] : []),
+    ...(input.extraAttachments || []),
+  ];
+
   if (!smtpConfigured()) {
     console.log('[email:dry-run] would send', {
       to: recipient,
       subject: input.subject,
-      attachment: input.pdfBuffer ? `${input.pdfFilename} (${input.pdfBuffer.length} bytes)` : null,
+      attachments: attachments.map((a) => `${a.filename} (${a.content.length} bytes)`),
     });
     return { dryRun: true, recipient };
   }
@@ -48,7 +61,7 @@ export async function sendTagesabschlussEmail(input: SendEmailInput): Promise<Se
     to: recipient,
     subject: input.subject,
     html: input.html,
-    attachments: input.pdfBuffer ? [{ filename: input.pdfFilename, content: input.pdfBuffer, contentType: 'application/pdf' }] : [],
+    attachments,
   });
 
   return { dryRun: false, recipient };

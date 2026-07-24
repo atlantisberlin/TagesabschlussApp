@@ -84,6 +84,7 @@ export default function TagesabschlussPage() {
   const [teamOpen, setTeamOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [attachments, setAttachments] = useState<File[]>([]);
   const [testEmailSending, setTestEmailSending] = useState(false);
   const [loading, setLoading] = useState(true);
   const focusedField = useRef<string | null>(null);
@@ -219,7 +220,9 @@ export default function TagesabschlussPage() {
     if (!day || validation.blocked) return;
     setSending(true);
     setSendError(null);
-    const res = await fetch(`/api/day/${day.id}/send`, { method: 'POST' });
+    const formData = new FormData();
+    attachments.forEach((file) => formData.append('attachments', file, file.name));
+    const res = await fetch(`/api/day/${day.id}/send`, { method: 'POST', body: formData });
     setSending(false);
     if (!res.ok) {
       const { error } = await res.json().catch(() => ({ error: 'Senden fehlgeschlagen.' }));
@@ -228,6 +231,7 @@ export default function TagesabschlussPage() {
     }
     const updated: ApiDailyClosing = await res.json();
     setDay(updated);
+    setAttachments([]);
     setDialogOpen(false);
   }
 
@@ -345,6 +349,9 @@ export default function TagesabschlussPage() {
         blockGrund={validation.blocked ? validation.reason || sendError : sendError}
         empfaenger={EMPFAENGER}
         sending={sending}
+        attachments={attachments}
+        onAddAttachments={(files) => setAttachments((prev) => [...prev, ...files])}
+        onRemoveAttachment={(index) => setAttachments((prev) => prev.filter((_, i) => i !== index))}
         onConfirm={confirmSend}
       />
       <TeamDialog
